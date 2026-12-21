@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>COUP — Corte das Máscaras</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@700&family=Alegreya+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #e9e4f0;
+      --fg: #251a35;
+      --card: #ffffff;
+      --ac: #6d2e8c;
+      --ac-soft: rgba(109, 46, 140, 0.12);
+      --danger: #b8292f;
+      --ok: #2e7d32;
+      --border: #d5cbe2;
+      box-sizing: border-box;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme=light]) {
+        --bg: #1d1529;
+        --fg: #eee7f7;
+        --card: #2c2140;
+        --ac: #c58be0;
+        --ac-soft: rgba(197, 139, 224, 0.15);
+        --border: #43345d;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font: 16px/1.4 'Alegreya Sans', sans-serif;
+      padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0);
+    }
+    main { max-width: 540px; margin: auto; padding: 14px; }
+    h1, h2, h3 { font-family: 'Grenze Gotisch', serif; margin: 6px 0; color: var(--ac); letter-spacing: 0.5px; }
+    h1 { font-size: 2.1rem; text-align: center; }
+    .sub { text-align: center; opacity: 0.8; margin-top: -4px; margin-bottom: 14px; font-size: 0.95rem; }
+
+    input, button, select {
+      font: inherit;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 2px solid var(--ac);
+      background: var(--card);
+      color: var(--fg);
+      margin: 3px 2px;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    button:active:not(:disabled) { transform: scale(0.97); }
+    button:disabled { opacity: 0.35; cursor: not-allowed; }
+    button.primary { background: var(--ac); color: #fff; }
+    button.danger { border-color: var(--danger); color: var(--danger); }
+    button.ok { border-color: var(--ok); color: var(--ok); }
+    button.sm { padding: 6px 10px; font-size: 0.9rem; }
+
+    .box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin: 10px 0;
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .row > input { flex: 1; min-width: 140px; }
+    .center { text-align: center; }
+
+    .p {
+      background: var(--card);
+      padding: 9px 12px;
+      margin: 6px 0;
+      border-radius: 10px;
+      border-left: 6px solid transparent;
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .p.vez { border-left-color: var(--ac); background: var(--ac-soft); }
+    .p.morto { opacity: 0.5; filter: grayscale(0.8); }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #fff;
+      margin-left: 4px;
+    }
+    .b-cat { background: #2c6e49; }
+    .b-prot { background: #1d4e89; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      opacity: 0.9;
+      margin-bottom: 6px;
+    }
+    .timer-bar {
+      height: 6px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .timer-fill {
+      height: 100%;
+      background: var(--ac);
+      transition: width 0.5s linear;
+    }
+
+    .mao { display: flex; gap: 10px; margin-top: 6px; }
+    .c {
+      flex: 1;
+      border-radius: 14px;
+      padding: 14px 10px;
+      min-height: 118px;
+      color: #fff;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+    }
+    .c b { display: block; font: 700 26px 'Grenze Gotisch', serif; line-height: 1.1; margin-bottom: 4px; }
+    .c small { font-size: 0.85rem; opacity: 0.92; }
+    .c.morta { filter: grayscale(1); opacity: 0.45; }
+
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+    .actions button { margin: 0; text-align: left; display: flex; flex-direction: column; }
+    .actions button small { opacity: 0.78; font-weight: 400; font-size: 0.78rem; }
+
+    .react-box {
+      border: 2px solid var(--ac);
+      background: var(--ac-soft);
+      border-radius: 12px;
+      padding: 12px;
+      margin: 10px 0;
+      text-align: center;
+    }
+    .toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 6px 0;
+      cursor: pointer;
+    }
+    .toggle input { width: 18px; height: 18px; margin: 0; }
+    .log {
+      max-height: 150px;
+      overflow-y: auto;
+      font-size: 0.88rem;
+      line-height: 1.35;
+    }
+    .log div { padding: 3px 0; border-bottom: 1px dashed var(--border); }
+    .err {
+      background: rgba(184, 41, 47, 0.14);
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+<main id="app">Carregando…</main>
+
+<script type="module">
+  // =========================================================================
+  // 1. CONFIGURAÇÃO DO FIREBASE (Corte de Máscaras)
+  // =========================================================================
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getDatabase, ref, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyAIXhHKMrKxHVV0n92azi4K7T8AuDU3G4o",
+    authDomain: "cortedemascaras.firebaseapp.com",
+    databaseURL: "https://cortedemascaras-default-rtdb.firebaseio.com",
+    projectId: "cortedemascaras",
+    storageBucket: "cortedemascaras.firebasestorage.app",
+    messagingSenderId: "299369425336",
+    appId: "1:299369425336:web:7b9a645df3cc046d8d074d",
+    measurementId: "G-SEVFKWMF4S"
+  };
+
+  const app = initializeApp(FIREBASE_CONFIG);
+  const db = getDatabase(app);
+
+  // =========================================================================
+  // 2. DEFINIÇÃO DOS PERSONAGENS, TEMAS E AÇÕES
+  // =========================================================================
+  // IDs: 0=Duque, 1=Assassino, 2=Capitão, 3=Embaixador, 4=Condessa, 5=Inquisidor
+  const TEMAS = {
+    classico: {
+      nome: "Clássico (COUP)",
+      roles: [
+        ["Duque", "#8a2b6b", "Pega 3 moedas. Bloqueia Ajuda Externa."],
+        ["Assassino", "#2b2b3d", "Paga 3 moedas e elimina uma carta."],
+        ["Capitão", "#176073", "Rouba até 2 moedas. Bloqueia Extorsão."],
+        ["Embaixador", "#3f6b2a", "Troca 2 cartas. Bloqueia Extorsão."],
+        ["Condessa", "#a23a2e", "Bloqueia tentativa de Assassinato."],
+        ["Inquisidor", "#b8292f", "Troca 1 carta ou examina alvo. Bloqueia Extorsão."]
+      ]
+    },
+    mascaras: {
+      nome: "Corte das Máscaras",
+      roles: [
+        ["Tesoureiro", "#8a2b6b", "Pega 3 moedas. Bloqueia ajuda externa."],
+        ["Sombra", "#2b2b3d", "Paga 3 e elimina uma carta."],
+        ["Corsário", "#176073", "Rouba 2 moedas. Bloqueia roubo."],
+        ["Diplomata", "#3f6b2a", "Troca 2 cartas. Bloqueia roubo."],
+        ["Guardiã", "#a23a2e", "Bloqueia a Sombra."],
+        ["Inquisidor", "#b8292f", "Troca 1 carta ou examina alvo. Bloqueia roubo."]
+      ]
+    }
+  };
+
+  // [label, roleClaimed|null, blockRoles[]|null, needsTarget, cost]
+  const getActions = (cfg) => {
+    const base = {
+      renda: ["Renda (+1)", null, null, 0, 0],
+      ajuda: ["Ajuda externa (+2)", null, [0], 0, 0],
+      golpe: ["Golpe de Estado (7)", null, null, 1, 7],
+      taxa: ["Taxa (+3)", 0, null, 0, 0],
+      matar: ["Assassinar (3)", 1, [4], 1, 3],
+      roubar: ["Extorquir (+2)", 2, cfg.inquisidor ? [2, 5] : [2, 3], 1, 0],
+    };
+    if (cfg.inquisidor) {
+      base.trocar1 = ["Trocar 1 carta", 5, null, 0, 0];
+      base.examinar = ["Examinar carta", 5, null, 1, 0];
+    } else {
+      base.trocar = ["Trocar 2 cartas", 3, null, 0, 0];
+    }
+    if (cfg.reforma) {
+      base.conv_eu = ["Converter-se (1 → Asilo)", null, null, 0, 1];
+      base.conv_outro = ["Converter alvo (2 → Asilo)", null, null, 1, 2];
+      base.desfalque = ["Desfalque (pegar Asilo)", -1, null, 0, 0]; // -1 = prova NÃO ter Duque
+    }
+    return base;
+  };
+
+  // =========================================================================
+  // 3. ESTADO LOCAL E UTILITÁRIOS
+  // =========================================================================
+  const $ = document.getElementById('app');
+  const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+
+  let me = lsGet('coup_uid');
+  if (!me) {
+    me = (crypto.randomUUID ? crypto.randomUUID().slice(0, 10) : Math.random().toString(36).slice(2, 12));
+    lsSet('coup_uid', me);
+  }
+  let savedNick = lsGet('coup_nick') || '';
+  const urlCode = new URLSearchParams(location.search).get('sala')?.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4) || '';
+
+  let code = '', S = null, alvoDe = null, sel = [], unsub = null, erro = '', aviso = '', H = [];
+
+  const P = (s, id) => s.pl.find(p => p.id === id);
+  const vivas = p => p.c.filter(c => !c.x);
+  const vivos = s => s.pl.filter(p => vivas(p).length > 0);
+  const mix = a => {
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = (Math.random() * (i + 1)) | 0;
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+  const log = (s, t) => { s.log = [t, ...(s.log || [])].slice(0, 18); };
+  const R = (s) => TEMAS[s.cfg.tema || 'mascaras'].roles;
+  const fase = (s, f, seg = 20) => { s.f = f; s.seg = seg; s.fim = Date.now() + seg * 1000; s.n = (s.n || 0) + 1; };
+
+  function alvosValidos(s, euId, acao) {
+    const eu = P(s, euId);
+    let list = vivos(s).filter(p => p.id !== euId);
+    if (s.cfg.reforma && acao !== 'conv_outro') {
+      const opostos = list.filter(p => p.fac !== eu.fac);
+      if (opostos.length > 0) list = opostos;
+    }
+    return list;
+  }
+
+  // =========================================================================
+  // 4. MÁQUINA DE ESTADOS DO JOGO (REGRAS OFICIAIS + EXPANSÕES)
+  // =========================================================================
+  function prox(s) {
+    const v = vivos(s);
+    if (v.length < 2) {
+      log(s, `🏆 ${v[0].nome} venceu a partida!`);
+      return fase(s, 'fim', 0);
+    }
+    do {
+      s.vez = (s.vez + 1) % s.pl.length;
+    } while (!vivas(s.pl[s.vez]).length);
+    s.q = null;
+    s.perde = null;
+    s.exam = null;
+    fase(s, 'turno', 45);
+  }
+
+  function segue(s, t) {
+    if (vivos(s).length < 2) return prox(s);
+    if (t === 'prox') return prox(s);
+    const q = s.q;
+    const al = q?.t && P(s, q.t);
+    if (al && !vivas(al).length) return prox(s);
+    if (t === 'bloq') {
+      q.feito = true;
+      q.ok = [];
+      return fase(s, 'reagir', 15);
+    }
+    resolve(s);
+  }
+
+  function perde(s, id, t) {
+    const p = P(s, id);
+    const v = vivas(p);
+    if (v.length > 1) {
+      s.perde = { id, t };
+      return fase(s, 'perder', 25);
+    }
+    if (v[0]) {
+      v[0].x = true;
+      log(s, `☠️ ${p.nome} perdeu ${R(s)[v[0].r][0]}.`);
+    }
+    segue(s, t);
+  }
+
+  function resolve(s) {
+    const q = s.q;
+    const p = P(s, q.by);
+    const al = q.t && P(s, q.t);
+
+    if (q.a === 'renda') p.m++;
+    else if (q.a === 'ajuda') p.m += 2;
+    else if (q.a === 'taxa') p.m += 3;
+    else if (q.a === 'desfalque') {
+      const n = s.asilo || 0;
+      p.m += n;
+      s.asilo = 0;
+      log(s, `${p.nome} pegou ${n} moeda(s) do Asilo!`);
+    } else if (q.a === 'conv_eu') {
+      p.fac = p.fac === 'C' ? 'P' : 'C';
+      log(s, `${p.nome} converteu-se para ${p.fac === 'C' ? 'Católico' : 'Protestante'}.`);
+    } else if (q.a === 'conv_outro') {
+      al.fac = al.fac === 'C' ? 'P' : 'C';
+      log(s, `${p.nome} converteu ${al.nome} para ${al.fac === 'C' ? 'Católico' : 'Protestante'}.`);
+    } else if (q.a === 'roubar') {
+      const n = Math.min(2, al.m);
+      al.m -= n;
+      p.m += n;
+    } else if (q.a === 'matar' || q.a === 'golpe') {
+      return perde(s, al.id, 'prox');
+    } else if (q.a === 'trocar' || q.a === 'trocar1') {
+      const qtd = q.a === 'trocar1' ? 1 : 2;
+      q.mao = [...vivas(p).map(c => c.r), ...s.deck.splice(0, qtd)];
+      return fase(s, 'trocar', 40);
+    } else if (q.a === 'examinar') {
+      const vAl = vivas(al);
+      if (vAl.length === 1) {
+        const idx = al.c.findIndex(c => !c.x);
+        s.exam = { by: p.id, target: al.id, idx };
+        return fase(s, 'exam_decisao', 30);
+      } else {
+        s.exam = { by: p.id, target: al.id, idx: null };
+        return fase(s, 'exam_escolha', 25);
+      }
+    }
+    prox(s);
+  }
+
+  function quem(s) {
+    const q = s.q;
+    const A = getActions(s.cfg);
+    const ator = s.f === 'bloqueio' ? q.bl.by : q.by;
+    const outros = vivos(s).filter(p => p.id !== ator).map(p => p.id);
+    if (s.f === 'bloqueio' || (!q.feito && A[q.a][1] !== null) || q.a === 'ajuda') {
+      return outros;
+    }
+    return [q.t];
+  }
+
+  function contesta(s, euId) {
+    const q = s.q;
+    const A = getActions(s.cfg);
+    const b = s.f === 'bloqueio';
+    const id = b ? q.bl.by : q.by;
+    const r = b ? q.bl.r : A[q.a][1];
+    const p = P(s, id);
+
+    if (!b && r === -1) {
+      const temDuque = vivas(p).find(c => c.r === 0);
+      if (temDuque) {
+        log(s, `⚔️ ${P(s, euId).nome} contestou Desfalque e ACERTOU (${p.nome} tinha ${R(s)[0][0]})!`);
+        return perde(s, id, 'prox');
+      } else {
+        log(s, `⚔️ ${P(s, euId).nome} contestou Desfalque e ERROU (${p.nome} não tinha ${R(s)[0][0]}).`);
+        return perde(s, euId, 'resolve');
+      }
+    }
+
+    const c = vivas(p).find(c => c.r === r);
+    log(s, `⚔️ ${P(s, euId).nome} contestou ${p.nome} ${c ? 'e ERROU!' : 'e ACERTOU!'}`);
+    if (!c) return perde(s, id, b ? 'resolve' : 'prox');
+
+    s.deck.push(c.r);
+    mix(s.deck);
+    c.r = s.deck.shift();
+    perde(s, euId, b ? 'prox' : A[q.a][2] ? 'bloq' : 'resolve');
+  }
+
+  function passa(s, ids) {
+    const q = s.q;
+    q.ok = [...new Set([...(q.ok || []), ...ids])];
+    if (quem(s).every(i => q.ok.includes(i))) {
+      s.f === 'bloqueio' ? prox(s) : resolve(s);
+    }
+  }
+
+  function declara(s, a, t) {
+    const p = s.pl[s.vez];
+    const A = getActions(s.cfg);
+    s.q = { a, by: p.id, t: t || null, ok: [] };
+
+    if (a === 'golpe') p.m -= 7;
+    if (a === 'matar') p.m -= 3;
+    if (a === 'conv_eu') { p.m -= 1; s.asilo = (s.asilo || 0) + 1; }
+    if (a === 'conv_outro') { p.m -= 2; s.asilo = (s.asilo || 0) + 2; }
+
+    log(s, `${p.nome}: ${A[a][0]}${t ? ' → ' + P(s, t).nome : ''}`);
+    if (a === 'renda' || a === 'golpe' || a === 'conv_eu' || a === 'conv_outro') {
+      return resolve(s);
+    }
+    fase(s, 'reagir', 15);
+  }
+
+  function troca(s, idx) {
+    const p = P(s, s.q.by);
+    const m = [...s.q.mao];
+    let i = 0;
+    for (const c of p.c) {
+      if (!c.x) c.r = m[idx[i++]];
+    }
+    s.deck.push(...m.filter((_, k) => !idx.includes(k)));
+    mix(s.deck);
+    prox(s);
+  }
+
+  function comeca(s) {
+    const rolesPool = s.cfg.inquisidor ? [0, 1, 2, 4, 5] : [0, 1, 2, 3, 4];
+    const copias = s.pl.length > 8 ? 5 : s.pl.length > 6 ? 4 : 3;
+    s.deck = mix(rolesPool.flatMap(r => Array(copias).fill(r)));
+    s.asilo = 0;
+    s.pl.forEach((p, idx) => {
+      p.m = 2;
+      p.c = s.deck.splice(0, 2).map(r => ({ r, x: false }));
+      p.fac = idx % 2 === 0 ? 'C' : 'P';
+    });
+    s.vez = (Math.random() * s.pl.length) | 0;
+    if (s.pl.length === 2) s.pl[s.vez].m = 1;
+    s.log = ['Partida iniciada!'];
+    s.q = null;
+    s.perde = null;
+    s.exam = null;
+    fase(s, 'turno', 45);
+  }
+
+  function estourou(s) {
+    if (s.f === 'turno') {
+      const p = s.pl[s.vez];
+      if (p.m >= 10) {
+        const alvo = alvosValidos(s, p.id, 'golpe')[0];
+        declara(s, 'golpe', alvo.id);
+      } else {
+        declara(s, 'renda');
+      }
+    } else if (s.f === 'reagir' || s.f === 'bloqueio') {
+      passa(s, quem(s));
+    } else if (s.f === 'perder') {
+      const c = vivas(P(s, s.perde.id))[0];
+      c.x = true;
+      log(s, `⏱️ ${P(s, s.perde.id).nome} perdeu ${R(s)[c.r][0]} por tempo.`);
+      segue(s, s.perde.t);
+    } else if (s.f === 'trocar') {
+      troca(s, vivas(P(s, s.q.by)).map((_, i) => i));
+    } else if (s.f === 'exam_escolha') {
+      const al = P(s, s.exam.target);
+      s.exam.idx = al.c.findIndex(c => !c.x);
+      fase(s, 'exam_decisao', 25);
+    } else if (s.f === 'exam_decisao') {
+      log(s, `⏱️ Inquisidor devolveu a carta sem trocar.`);
+      prox(s);
+    }
+  }
+
+  // =========================================================================
+  // 5. PERSISTÊNCIA EM TEMPO REAL (FIREBASE)
+  // =========================================================================
+  async function muda(fn) {
+    const salaRef = ref(db, 'salas/' + code);
+    try {
+      await runTransaction(salaRef, (current) => {
+        const next = fn(current ? structuredClone(current) : null);
+        return next === undefined ? current : next;
+      });
+      erro = '';
+    } catch (e) {
+      erro = 'Erro de conexão com o banco. Verifique se o Realtime Database está ativado.';
+      desenha();
+    }
+  }
+
+  const jog = fn => {
+    const n = S.n;
+    muda(s => {
+      if (!s || s.n !== n) return;
+      fn(s);
+      return s;
+    });
+  };
+
+  function ouvir() {
+    unsub?.();
+    const salaRef = ref(db, 'salas/' + code);
+    unsub = onValue(salaRef, (snap) => {
+      S = snap.exists() ? snap.val() : null;
+      sel = [];
+      alvoDe = null;
+      desenha();
+    }, () => {
+      erro = 'Conexão perdida. Recarregue a página.';
+      desenha();
+    });
+  }
+
+  async function entrar(criar) {
+    const nome = document.getElementById('nome')?.value.trim().slice(0, 14);
+    code = criar
+      ? [...'xxxx'].map(() => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[(Math.random() * 24) | 0]).join('')
+      : document.getElementById('cod')?.value.trim().toUpperCase();
+
+    if (!nome || !/^[A-Z]{4}$/.test(code)) {
+      erro = 'Digite seu apelido e um código de sala de 4 letras.';
+      return desenha();
+    }
+    lsSet('coup_nick', nome);
+    savedNick = nome;
+
+    let falha = '';
+    await muda(s => {
+      if (!s) {
+        if (!criar) { falha = 'Sala não encontrada.'; return; }
+        s = {
+          f: 'lobby',
+          host: me,
+          cfg: { tema: 'mascaras', inquisidor: false, reforma: false },
+          pl: [],
+          log: [],
+          n: 0
+        };
+      }
+      const ja = P(s, me);
+      if (ja) { ja.nome = nome; return s; }
+      const maxP = s.cfg.reforma ? 10 : 6;
+      if (s.f !== 'lobby' || s.pl.length >= maxP) {
+        falha = 'Sala cheia ou partida já iniciada.';
+        return;
+      }
+      s.pl.push({ id: me, nome, m: 2, c: [], fac: 'C' });
+      return s;
+    });
+
+    if (falha || erro) {
+      erro = falha || erro;
+      return desenha();
+    }
+    history.replaceState(null, '', `?sala=${code}`);
+    ouvir();
+  }
+
+  function copiarConvite() {
+    const link = `${location.origin}${location.pathname}?sala=${code}`;
+    navigator.clipboard?.writeText(link).then(() => {
+      aviso = 'Link copiado!';
+      desenha();
+      setTimeout(() => { aviso = ''; desenha(); }, 2000);
+    });
+  }
+
+  // =========================================================================
+  // 6. RENDERIZAÇÃO DA INTERFACE
+  // =========================================================================
+  const B = (t, fn, off, cls = '') => {
+    const k = H.push(fn) - 1;
+    return `<button class="${cls}" data-k="${k}" ${off ? 'disabled' : ''}>${t}</button>`;
+  };
+
+  function desenha() {
+    H = [];
+    const eu = S && P(S, me);
+    let h = `<h1>COUP · Corte das Máscaras</h1>`;
+    if (erro) h += `<div class="err">${esc(erro)}</div>`;
+
+    if (!eu) {
+      h += `<div class="box center">
+        <p class="sub">Sem conta, sem senha. Entre com seu apelido e o código da sala.</p>
+        <input id="nome" placeholder="Seu apelido" maxlength="14" value="${esc(savedNick)}" style="width:100%;max-width:280px"><br>
+        ${B('Criar nova sala', () => entrar(true), false, 'primary')}
+        <hr style="border:0;border-top:1px solid var(--border);margin:14px 0">
+        <div class="row" style="justify-content:center">
+          <input id="cod" placeholder="Código (4 letras)" maxlength="4" value="${esc(urlCode)}" style="max-width:160px;text-transform:uppercase;text-align:center">
+          ${B('Entrar na sala', () => entrar(false))}
+        </div>
+      </div>`;
+    } else if (S.f === 'lobby') {
+      const isHost = S.host === me;
+      h += `<div class="box center">
+        <h2>Sala ${code}</h2>
+        <p>Compartilhe o código ou link com os amigos:</p>
+        ${B(aviso || '📋 Copiar link de convite', copiarConvite, false, 'sm')}
+      </div>
+      <div class="box">
+        <h3>Jogadores (${S.pl.length}/${S.cfg.reforma ? 10 : 6})</h3>
+        ${S.pl.map(p => `<div class="p"><span>${esc(p.nome)}${p.id === S.host ? '👑' : ''}</span></div>`).join('')}
+      </div>
+      <div class="box">
+        <h3>Configurações da Mesa</h3>
+        <label class="toggle">Tema:
+          <select id="temaSel" ${isHost ? '' : 'disabled'}>
+            <option value="mascaras" ${S.cfg.tema === 'mascaras' ? 'selected' : ''}>Corte das Máscaras</option>
+            <option value="classico" ${S.cfg.tema === 'classico' ? 'selected' : ''}>Clássico (COUP)</option>
+          </select>
+        </label>
+        <label class="toggle"><input type="checkbox" id="inqChk" ${S.cfg.inquisidor ? 'checked' : ''} ${isHost ? '' : 'disabled'}> Incluir <strong>Inquisidor</strong> (substitui Embaixador)</label>
+        <label class="toggle"><input type="checkbox" id="refChk" ${S.cfg.reforma ? 'checked' : ''} ${isHost ? '' : 'disabled'}> Ativar <strong>A Reforma</strong> (Facções + Asilo)</label>
+        <div class="center" style="margin-top:10px">
+          ${isHost ? B('Iniciar Partida', () => jog(comeca), S.pl.length < 2, 'primary') : '<small>Aguardando o anfitrião iniciar...</small>'}
+        </div>
+      </div>`;
+    } else {
+      const roles = R(S);
+      const A = getActions(S.cfg);
+      const q = S.q;
+      const v = S.pl[S.vez];
+      const viva = vivas(eu).length;
+
+      h += `<div class="topbar">
+        <span>Sala <strong>${code}</strong> ${S.cfg.reforma ? `· Asilo: <strong>${S.asilo || 0}💰</strong>` : ''}</span>
+        <span id="t">--s</span>
+      </div>
+      <div class="timer-bar"><div class="timer-fill" id="tbar" style="width:100%"></div></div>`;
+
+      h += S.pl.map(p => {
+        const pv = vivas(p).length;
+        const facBadge = S.cfg.reforma ? `<span class="badge ${p.fac === 'C' ? 'b-cat' : 'b-prot'}">${p.fac === 'C' ? '✝ Cat' : '📖 Prot'}</span>` : '';
+        const mortas = p.c.filter(c => c.x).map(c => `✝ ${roles[c.r][0]}`).join(' ');
+        return `<div class="p ${p === v ? 'vez' : ''} ${pv === 0 ? 'morto' : ''}">
+          <div><strong>${esc(p.nome)}</strong>${p.id === me ? ' <small>(você)</small>' : ''}${facBadge}
+            ${mortas ? `<br><small style="color:var(--danger)">${mortas}</small>` : ''}
+          </div>
+          <div style="text-align:right"><strong>${p.m}💰</strong> · ${pv}🃏</div>
+        </div>`;
+      }).join('');
+
+      if (S.f === 'fim') {
+        h += `<div class="react-box"><h2>Fim de Jogo!</h2><p>${esc(S.log[0])}</p>
+        ${S.host === me ? B('Revanche', () => jog(comeca), false, 'primary') : '<small>Aguardando o anfitrião...</small>'}</div>`;
+      } else if (S.f === 'turno') {
+        if (v.id !== me) {
+          h += `<div class="box center">Vez de <strong>${esc(v.nome)}</strong>…</div>`;
+        } else if (alvoDe) {
+          const alvos = alvosValidos(S, me, alvoDe);
+          h += `<div class="react-box"><h3>Escolha o alvo para ${esc(A[alvoDe][0])}</h3>
+            <div class="row" style="justify-content:center">
+              ${alvos.map(p => B(esc(p.nome), () => { const a = alvoDe; jog(s => declara(s, a, p.id)); }, false, 'primary')).join('')}
+              ${B('Voltar', () => { alvoDe = null; desenha(); })}
+            </div></div>`;
+        } else {
+          h += `<div class="box"><h3>Sua vez</h3>
+            ${eu.m >= 10 ? '<small style="color:var(--danger)">Você tem 10+ moedas: Golpe obrigatório!</small>' : ''}
+            <div class="actions">
+              ${Object.entries(A).map(([a, d]) => {
+                const off = (eu.m >= 10 && a !== 'golpe') || (eu.m < d[4]) || (a === 'desfalque' && (S.asilo || 0) === 0);
+                const roleTag = d[1] === -1 ? 'Sem Duque' : d[1] !== null ? roles[d[1]][0] : 'Geral';
+                return B(`${d[0]}<small>${roleTag}</small>`, () => {
+                  if (d[3]) { alvoDe = a; desenha(); }
+                  else jog(s => declara(s, a));
+                }, off);
+              }).join('')}
+            </div></div>`;
+        }
+      } else if (S.f === 'reagir' || S.f === 'bloqueio') {
+        const b = S.f === 'bloqueio';
+        const txt = b
+          ? `<strong>${esc(P(S, q.bl.by).nome)}</strong> bloqueia como <strong>${roles[q.bl.r][0]}</strong>.`
+          : `<strong>${esc(P(S, q.by).nome)}</strong> declarou <strong>${A[q.a][0]}</strong>${q.t ? ` em <strong>${esc(P(S, q.t).nome)}</strong>` : ''}.`;
+        h += `<div class="react-box"><p>${txt}</p>`;
+        if (viva && quem(S).includes(me) && !(q.ok || []).includes(me)) {
+          h +=
